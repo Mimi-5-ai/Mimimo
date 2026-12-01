@@ -1,0 +1,2999 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="vitals">
+  <title>الجزء الثاني: الاختبار التفاعلي الشامل لقائمة الـ 55 كلمة — إنجليزي (3)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Figtree:wght@400;600;700;800&family=Noto+Sans+Arabic:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Vitals) */
+      --background: #ffffff;
+      --surface-container-low: #f1f7f8;
+      --surface-container: #e3f1f3;
+      --surface-container-high: #d5e9ec;
+
+      /* Text */
+      --on-surface: #1b2b33;
+      --on-surface-variant: #46585f;
+
+      /* Rules */
+      --outline: #7b9198;
+      --outline-variant: #d5e3e5;
+
+      /* Accents */
+      --primary: #0f7c8a;
+      --on-primary: #ffffff;
+      --primary-container: #e3f1f3;
+      --on-primary-container: #0a5560;
+      --secondary: #1d5e3a;
+      --tertiary: #2e7d4f;
+      --error: #b3261e;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f7c8a;
+      --data-2: #2e7d4f;
+      --data-3: #b86e00;
+      --data-4: #5c5fb0;
+      --data-context: #b8c7ca;
+
+      /* Derived semantic surface tokens */
+      --ok-surface: color-mix(in srgb, var(--tertiary) 10%, var(--background));
+      --ok-chip-bg: color-mix(in srgb, var(--tertiary) 14%, var(--background));
+      --err-surface: color-mix(in srgb, var(--error) 8%, var(--background));
+      --err-chip-bg: color-mix(in srgb, var(--error) 12%, var(--background));
+      --opp-chip-bg: color-mix(in srgb, var(--data-4) 12%, var(--background));
+      --opp-chip-fg: var(--data-4);
+      --warn-surface: color-mix(in srgb, var(--data-3) 12%, var(--background));
+
+      /* Semantic & focus */
+      --positive: var(--tertiary);
+      --warning: var(--data-3);
+      --focus: var(--primary);
+
+      /* Fonts (RTL Arabic first + Atkinson Hyperlegible for English spelling clarity) */
+      --font-headline: 'Noto Sans Arabic', 'Figtree', sans-serif;
+      --font-body: 'Noto Sans Arabic', 'Atkinson Hyperlegible', sans-serif;
+      --font-label: 'Noto Sans Arabic', 'Figtree', sans-serif;
+      --font-english: 'Atkinson Hyperlegible', 'Figtree', sans-serif;
+
+      /* Shape */
+      --rounded: 0.625rem;
+      --rounded-lg: 0.875rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --top-bar: 6px solid var(--primary);
+      --status-bar-width: 4px;
+      --card-border: 1px solid var(--outline-variant);
+      --card-lift: 0 1px 2px rgb(27 43 51 / 0.05), 0 6px 16px rgb(27 43 51 / 0.05);
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      color: var(--on-surface);
+      background-color: var(--surface-container-low);
+      border-top: var(--top-bar);
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Header */
+    .hero-header {
+      background: var(--background);
+      border: var(--card-border);
+      border-inline-start: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--card-lift);
+    }
+
+    .hero-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .lede {
+      font-size: var(--subhead-size);
+      line-height: 1.65;
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+      margin: var(--space-sm) 0 0 0;
+    }
+
+    /* Reassurance Chips */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background: var(--ok-chip-bg);
+      color: var(--secondary);
+      white-space: nowrap;
+    }
+    .chip[data-status="info"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .chip[data-status="alert"] {
+      background: var(--err-chip-bg);
+      color: var(--error);
+    }
+    .chip[data-status="opp"] {
+      background: var(--opp-chip-bg);
+      color: var(--opp-chip-fg);
+    }
+    .chip[data-status="neutral"] {
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      border: 1px solid var(--outline-variant);
+    }
+
+    /* Key Figures Status Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .status-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-inline-start: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .status-card[data-status="ok"] { border-inline-start-color: var(--tertiary); }
+    .status-card[data-status="alert"] { border-inline-start-color: var(--error); }
+    .status-card[data-status="opp"] { border-inline-start-color: var(--data-4); }
+
+    .stat-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+
+    .stat-value-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .stat-figure {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .stat-caption {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-container);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+      margin-top: var(--space-xs);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .progress-fill--ok { background: var(--tertiary); }
+    .progress-fill--opp { background: var(--data-4); }
+
+    /* Controls Toolbar */
+    .controls-panel {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .filter-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: var(--body-size);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .filter-btn:hover {
+      background: var(--surface-container-low);
+      border-color: var(--outline);
+    }
+
+    .filter-btn[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .search-input-wrap {
+      position: relative;
+      min-width: min(280px, 100%);
+      flex: 1;
+    }
+
+    .text-input {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: var(--body-size);
+      transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .text-input:focus {
+      border-color: var(--primary);
+      outline: none;
+      box-shadow: 0 0 0 3px var(--primary-container);
+    }
+
+    .action-btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--primary);
+      background: var(--background);
+      color: var(--primary);
+      font-weight: 600;
+      font-size: var(--body-size);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .action-btn:hover {
+      background: var(--surface-container-low);
+    }
+
+    .action-btn--primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .action-btn--primary:hover {
+      background: var(--on-primary-container);
+      border-color: var(--on-primary-container);
+    }
+
+    .action-btn--danger {
+      border-color: var(--error);
+      color: var(--error);
+    }
+    .action-btn--danger:hover {
+      background: var(--err-surface);
+    }
+    .action-btn--danger[data-armed="true"] {
+      background: var(--error);
+      color: var(--on-error);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Section Header Band */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: 2px solid var(--outline-variant);
+      margin-top: var(--space-sm);
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 800;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .section-desc {
+      color: var(--on-surface-variant);
+      margin: var(--space-xs) 0 0 0;
+      max-width: 65ch;
+    }
+
+    /* Question Cards */
+    .questions-list {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .q-card {
+      container-type: inline-size;
+      background: var(--background);
+      border: var(--card-border);
+      border-inline-start: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      transition: border-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    @container (max-width: 460px) {
+      .options-grid--letters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .spelling-prompt {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    .q-card[data-state="correct"] {
+      border-inline-start-color: var(--tertiary);
+    }
+
+    .q-card[data-state="wrong"] {
+      border-inline-start-color: var(--error);
+    }
+
+    .q-card-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .q-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .q-index {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface-variant);
+      background: var(--surface-container-low);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+    }
+
+    /* Spelling Prompt */
+    .spelling-prompt {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    .word-puzzle {
+      font-family: var(--font-english);
+      font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .blank-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.5ch;
+      padding: 0 var(--space-xs);
+      margin: 0 2px;
+      border-bottom: 3px solid var(--primary);
+      color: var(--primary);
+      background: var(--background);
+      border-radius: var(--space-xs) var(--space-xs) 0 0;
+    }
+
+    .blank-slot--ok {
+      border-bottom-color: var(--tertiary);
+      color: var(--secondary);
+      background: var(--ok-chip-bg);
+    }
+
+    .blank-slot--err {
+      border-bottom-color: var(--error);
+      color: var(--error);
+      background: var(--err-chip-bg);
+    }
+
+    .meaning-box {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .meaning-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+
+    .meaning-text {
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+
+    /* Vocab (Synonym / Opposite) Prompt */
+    .vocab-prompt {
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      color: var(--on-surface);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .target-word-pill {
+      font-family: var(--font-english);
+      font-size: clamp(1.15rem, 1rem + 0.5vw, 1.35rem);
+      font-weight: 700;
+      color: var(--on-primary-container);
+      background: var(--primary-container);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    /* Options Grid */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .options-grid--letters {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .option-btn {
+      min-height: 48px;
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      background: var(--background);
+      color: var(--on-surface);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      text-align: start;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: var(--surface-container-low);
+      border-color: var(--outline);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-key {
+      font-family: var(--font-english);
+      font-weight: 700;
+      font-size: var(--label-size);
+      width: 28px;
+      height: 28px;
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .option-val {
+      font-family: var(--font-english);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      direction: ltr;
+      unicode-bidi: isolate;
+      flex: 1;
+      text-align: center;
+    }
+
+    .option-val--letter {
+      font-size: 1.35rem;
+    }
+
+    .option-btn[data-choice-state="correct"] {
+      background: var(--ok-surface);
+      border-color: var(--tertiary);
+      box-shadow: inset 0 0 0 1px var(--tertiary);
+    }
+    .option-btn[data-choice-state="correct"] .option-key {
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+
+    .option-btn[data-choice-state="wrong"] {
+      background: var(--err-surface);
+      border-color: var(--error);
+      box-shadow: inset 0 0 0 1px var(--error);
+    }
+    .option-btn[data-choice-state="wrong"] .option-key {
+      background: var(--error);
+      color: var(--on-error);
+    }
+
+    /* Explanation Box ("ليش؟") */
+    .why-box {
+      background: var(--primary-container);
+      border-inline-start: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      color: var(--on-primary-container);
+      display: grid;
+      gap: var(--space-xs);
+      animation: fadeSlide var(--dur-short) var(--ease-out);
+    }
+
+    .why-box[data-tone="ok"] {
+      background: var(--ok-surface);
+      border-inline-start-color: var(--tertiary);
+      color: var(--on-surface);
+    }
+
+    .why-box[data-tone="wrong"] {
+      background: var(--err-surface);
+      border-inline-start-color: var(--error);
+      color: var(--on-surface);
+    }
+
+    .why-title {
+      font-weight: 800;
+      font-size: var(--body-size);
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .why-text {
+      margin: 0;
+      font-size: var(--body-size);
+      line-height: 1.65;
+    }
+
+    /* Single-Question Focus Mode Navigation */
+    .focus-shell {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .focus-nav-bar {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .jump-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+
+    .jump-dot {
+      min-width: 36px;
+      height: 36px;
+      padding: 0 var(--space-xs);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+
+    .jump-dot[aria-current="true"] {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-container);
+      color: var(--primary);
+    }
+    .jump-dot[data-dot-state="correct"] {
+      background: var(--ok-chip-bg);
+      color: var(--secondary);
+      border-color: var(--tertiary);
+    }
+    .jump-dot[data-dot-state="wrong"] {
+      background: var(--err-chip-bg);
+      color: var(--error);
+      border-color: var(--error);
+    }
+
+    /* Empty State */
+    .empty-state {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      text-align: center;
+      display: grid;
+      gap: var(--space-md);
+      justify-items: center;
+    }
+
+    /* Footer */
+    .source-footer {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .inline-feedback {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--secondary);
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .hero-header, .controls-panel, .q-card {
+        padding: var(--space-md);
+      }
+      .options-grid--letters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .spelling-prompt {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- Hero Header -->
+    <header class="hero-header">
+      <div class="hero-meta-row">
+        <span class="chip" data-status="info">مقرر اللغة الإنجليزية (3) — الجزء الثاني</span>
+        <span class="chip" data-status="ok">55 كلمة كاملة دون حذف</span>
+        <span class="chip" data-status="opp">إملاء + مرادفات + أضداد</span>
+      </div>
+      <h1 class="title">الاختبار التفاعلي الشامل لقائمة الـ 55 كلمة</h1>
+      <p class="lede">
+        تدريب متكامل على جميع الكلمات الـ 51 المرقمة من الشريحة مضافاً إليها الكلمات الأربع الإضافية
+        (<bdi dir="ltr">sold, study, exam, mechanic</bdi>) وكلمات الدفتر اليدوي:
+        أسئلة إملاء الحرف الناقص بخيارات محيّرة، وأسئلة المرادفات (<bdi dir="ltr">Synonym</bdi>)
+        والأضداد (<bdi dir="ltr">Opposite</bdi>) مع شرح <strong>«ليش؟»</strong> تحت كل سؤال.
+      </p>
+    </header>
+
+    <!-- Key Figures / Current State -->
+    <section aria-label="ملخص الأداء والتقدم" class="stats-grid">
+      <div class="status-card" id="stat-card-total" data-status="info">
+        <span class="stat-label">النتيجة الإجمالية</span>
+        <div class="stat-value-row">
+          <span class="stat-figure" id="stat-total-score">0 / 142</span>
+          <span class="chip" id="stat-accuracy-chip" data-status="info">0% دقة</span>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="bar-total" style="width: 0%;"></div>
+        </div>
+        <span class="stat-caption" id="stat-total-caption">لم تبدأ الإجابة بعد — اختر أي سؤال للبدء</span>
+      </div>
+
+      <div class="status-card" id="stat-card-spelling" data-status="info">
+        <span class="stat-label">1. إملاء الحرف الناقص (55 كلمة)</span>
+        <div class="stat-value-row">
+          <span class="stat-figure" id="stat-spelling-score">0 / 55</span>
+          <span class="stat-caption" id="stat-spelling-answered">0 مجاب</span>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill progress-fill--ok" id="bar-spelling" style="width: 0%;"></div>
+        </div>
+        <span class="stat-caption">الحروف المتقاربة شكلاً ونطقاً</span>
+      </div>
+
+      <div class="status-card" id="stat-card-syn" data-status="ok">
+        <span class="stat-label">2أ. المرادفات (Synonym)</span>
+        <div class="stat-value-row">
+          <span class="stat-figure" id="stat-syn-score">0 / 59</span>
+          <span class="stat-caption" id="stat-syn-answered">0 مجاب</span>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill progress-fill--ok" id="bar-syn" style="width: 0%;"></div>
+        </div>
+        <span class="stat-caption">55 من القائمة + 4 من القسم السادس</span>
+      </div>
+
+      <div class="status-card" id="stat-card-opp" data-status="opp">
+        <span class="stat-label">2ب. الأضداد والعكس (Opposite)</span>
+        <div class="stat-value-row">
+          <span class="stat-figure" id="stat-opp-score">0 / 28</span>
+          <span class="stat-caption" id="stat-opp-answered">0 مجاب</span>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill progress-fill--opp" id="bar-opp" style="width: 0%;"></div>
+        </div>
+        <span class="stat-caption">جميع الكلمات ذات العكس في المصدر</span>
+      </div>
+    </section>
+
+    <!-- Interactive Controls Panel -->
+    <section aria-label="أدوات التصفية ووضع الاختبار" class="controls-panel">
+      <div class="controls-row">
+        <div class="control-group">
+          <span class="control-label">القسم المطلوب</span>
+          <div class="pill-group" role="group" aria-label="تصفية حسب القسم">
+            <button type="button" class="filter-btn" id="sec-all" aria-pressed="true" onclick="setSectionFilter('all')">الكل (142)</button>
+            <button type="button" class="filter-btn" id="sec-spelling" aria-pressed="false" onclick="setSectionFilter('spelling')">1. الحرف الناقص (55)</button>
+            <button type="button" class="filter-btn" id="sec-synonym" aria-pressed="false" onclick="setSectionFilter('synonym')">2أ. المرادفات (59)</button>
+            <button type="button" class="filter-btn" id="sec-opposite" aria-pressed="false" onclick="setSectionFilter('opposite')">2ب. الأضداد (28)</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">حالة الإجابة</span>
+          <div class="pill-group" role="group" aria-label="تصفية حسب حالة الإجابة">
+            <button type="button" class="filter-btn" id="st-all" aria-pressed="true" onclick="setStatusFilter('all')">جميع الأسئلة</button>
+            <button type="button" class="filter-btn" id="st-unanswered" aria-pressed="false" onclick="setStatusFilter('unanswered')">لم تُجب بعد</button>
+            <button type="button" class="filter-btn" id="st-wrong" aria-pressed="false" onclick="setStatusFilter('wrong')">أخطائي للمراجعة</button>
+            <button type="button" class="filter-btn" id="st-correct" aria-pressed="false" onclick="setStatusFilter('correct')">الصحيحة</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <div class="control-group search-input-wrap">
+          <label class="control-label" for="search-input">بحث سريع بالكلمة الإنجليزية أو المعنى العربي</label>
+          <input type="search" id="search-input" class="text-input" placeholder="مثال: library أو مكتبة أو quiet..." oninput="onSearchChange(this.value)">
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">طريقة العرض والشرح</span>
+          <div class="pill-group">
+            <button type="button" class="filter-btn" id="mode-list" aria-pressed="true" onclick="setViewMode('list')">
+              <i data-lucide="list" aria-hidden="true" width="16" height="16"></i>
+              القائمة الشاملة
+            </button>
+            <button type="button" class="filter-btn" id="mode-focus" aria-pressed="false" onclick="setViewMode('focus')">
+              <i data-lucide="layers" aria-hidden="true" width="16" height="16"></i>
+              بطاقة سؤال بسؤال
+            </button>
+            <button type="button" class="filter-btn" id="toggle-study" aria-pressed="false" onclick="toggleAlwaysExplain()">
+              <i data-lucide="book-open" aria-hidden="true" width="16" height="16"></i>
+              إظهار «ليش؟» دائماً
+            </button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">إدارة المحاولة</span>
+          <div class="pill-group">
+            <button type="button" class="action-btn" onclick="exportReport()">
+              <i data-lucide="download" aria-hidden="true" width="16" height="16"></i>
+              تصدير تقرير المراجعة
+            </button>
+            <button type="button" class="action-btn action-btn--danger" id="reset-btn" data-armed="false" onclick="handleReset(this)">
+              <i data-lucide="rotate-ccw" aria-hidden="true" width="16" height="16"></i>
+              إعادة تعيين
+            </button>
+          </div>
+        </div>
+      </div>
+      <div id="action-status-msg" class="inline-feedback" aria-live="polite"></div>
+    </section>
+
+    <!-- Questions Container -->
+    <section id="quiz-container" aria-label="الأسئلة التفاعلية"></section>
+
+    <!-- Source Attribution Footer -->
+    <footer class="source-footer">
+      <span>المصدر: ملخص الدفتر اليدوي (المحاضرتان الثانية والثالثة وقائمة الـ 51 كلمة المرقمة + الكلمات الأربع الإضافية: <bdi dir="ltr">sold, study, exam, mechanic</bdi>) لمقرر اللغة الإنجليزية (3).</span>
+      <span>يتم حفظ تقدمك تلقائياً أثناء المذاكرة.</span>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+
+  <script>
+    const OPTION_KEYS = [`A`, `B`, `C`, `D`];
+
+    /* =========================================================================
+       1. PART ONE: 55 MISSING-LETTER SPELLING QUESTIONS
+          (51 numbered words + 4 extra words: sold, study, exam, mechanic)
+       ========================================================================= */
+    const SPELLING_QUESTIONS = [
+      {
+        id: `sp_1`,
+        type: `spelling`,
+        sourceTag: `#1`,
+        word: `library`,
+        masked: `libr_ry`,
+        missingChar: `a`,
+        arabic: `مكتبة (للاستعارة والقراءة)`,
+        options: [`e`, `a`, `i`, `u`],
+        correct: 1,
+        why: `تُكتب library بحرف a في المقطع الثاني (libr-a-ry) وليس e أو i، رغم أن النطق السريع يُسمع كفتحة/كسرة خفيفة (/ə/)، وتنتهي بـ -rary.`
+      },
+      {
+        id: `sp_2`,
+        type: `spelling`,
+        sourceTag: `#2`,
+        word: `quiet`,
+        masked: `qui_t`,
+        missingChar: `e`,
+        arabic: `هادئ`,
+        options: [`a`, `i`, `e`, `o`],
+        correct: 2,
+        why: `كلمة quiet (هادئ) تنتهي بـ et (حرف e قبل t). انتبه من الخلط بينها وبين quite (نوعاً ما) التي ينعكس فيها الترتيب فتنتهي بـ te.`
+      },
+      {
+        id: `sp_3`,
+        type: `spelling`,
+        sourceTag: `#3`,
+        word: `quite`,
+        masked: `quit_`,
+        missingChar: `e`,
+        arabic: `نوعاً ما / تماماً`,
+        options: [`e`, `y`, `a`, `i`],
+        correct: 0,
+        why: `تنتهي quite بحرف e الصامت بعد t ليمد حرف i (/kwaɪt/). الفرق الحاسم: quiet (هادئ) آخرها et، بينما quite (نوعاً ما) آخرها te.`
+      },
+      {
+        id: `sp_4`,
+        type: `spelling`,
+        sourceTag: `#4`,
+        word: `stomachache`,
+        masked: `stoma_hache`,
+        missingChar: `c`,
+        arabic: `ألم المعدة / مغص`,
+        options: [`k`, `s`, `t`, `c`],
+        correct: 3,
+        why: `المقطع الأول stomach ينتهي بـ ch وتُنطق هنا بصوت /k/ (كاف)، لذلك نحتاج حرف c قبل h وليس k (ثم نُلحق كلمة ache بمعنى ألم).`
+      },
+      {
+        id: `sp_5`,
+        type: `spelling`,
+        sourceTag: `#5`,
+        word: `headache`,
+        masked: `h_adache`,
+        missingChar: `e`,
+        arabic: `صداع / ألم الرأس`,
+        options: [`e`, `i`, `a`, `o`],
+        correct: 0,
+        why: `تبدأ بكلمة head (رأس) التي تُكتب بـ ea رغم أن صوتها قصير /hed/ مثل bed، لذلك الفخ الشائع كتابتها hed- بدون a أو hid-.`
+      },
+      {
+        id: `sp_extra_1`,
+        type: `spelling`,
+        sourceTag: `إضافية`,
+        word: `sold`,
+        masked: `s_ld`,
+        missingChar: `o`,
+        arabic: `باع (ماضي sell)`,
+        options: [`a`, `o`, `u`, `e`],
+        correct: 1,
+        why: `الماضي من الفعل sell هو الفعل الشاذ sold بحرف o الممدود (/oʊ/)، تماماً مثل tell → told.`
+      },
+      {
+        id: `sp_6`,
+        type: `spelling`,
+        sourceTag: `#6`,
+        word: `difficult`,
+        masked: `diff_cult`,
+        missingChar: `i`,
+        arabic: `صعب`,
+        options: [`e`, `a`, `i`, `u`],
+        correct: 2,
+        why: `المقطع الأوسط يُكتب بحرف i (diff-i-cult) وليس e أو a؛ واللاحقة الأخيرة -cult تُكتب بحرف u.`
+      },
+      {
+        id: `sp_7`,
+        type: `spelling`,
+        sourceTag: `#7`,
+        word: `useful`,
+        masked: `usef_l`,
+        missingChar: `u`,
+        arabic: `مفيد`,
+        options: [`o`, `a`, `i`, `u`],
+        correct: 3,
+        why: `اللاحقة -ful (بمعنى ذو/مليء بـ) تُكتب دائماً بحرف u ثم l واحدة (useful)، عكس الكلمة المستقلة full.`
+      },
+      {
+        id: `sp_8`,
+        type: `spelling`,
+        sourceTag: `#8`,
+        word: `electrician`,
+        masked: `electri_ian`,
+        missingChar: `c`,
+        arabic: `كهربائي`,
+        options: [`c`, `s`, `t`, `k`],
+        correct: 0,
+        why: `اللاحقة المهنية -ician في electrician (ومثلها musician) تُنطق فيها ci بصوت /ʃ/ (شين)، وتُكتب بحرف c وليس s أو t.`
+      },
+      {
+        id: `sp_9`,
+        type: `spelling`,
+        sourceTag: `#9`,
+        word: `novel`,
+        masked: `nov_l`,
+        missingChar: `e`,
+        arabic: `رواية (أو جديد/مبتكر)`,
+        options: [`a`, `e`, `i`, `o`],
+        correct: 1,
+        why: `تنتهي novel بـ -el (حرف e قبل l) مثل travel وlevel، وليس -al أو -il رغم خفة نطق حرف العلة.`
+      },
+      {
+        id: `sp_10`,
+        type: `spelling`,
+        sourceTag: `#10`,
+        word: `delicious`,
+        masked: `deli_ious`,
+        missingChar: `c`,
+        arabic: `لذيذ`,
+        options: [`s`, `t`, `c`, `x`],
+        correct: 2,
+        why: `المقطع -cious في delicious يُنطق /ʃəs/ (شَس) ويُكتب بحرف c بعد i، وليس s أو t.`
+      },
+      {
+        id: `sp_extra_2`,
+        type: `spelling`,
+        sourceTag: `إضافية`,
+        word: `study`,
+        masked: `st_dy`,
+        missingChar: `u`,
+        arabic: `يدرس / دراسة`,
+        options: [`a`, `o`, `e`, `u`],
+        correct: 3,
+        why: `حرف u هنا يُنطق بصوت /ʌ/ القصير (أقرب لفتحة خفيفة مثل cut وcup)، لذلك يخطئ البعض بكتابة a أو o بدلاً من u.`
+      },
+      {
+        id: `sp_11`,
+        type: `spelling`,
+        sourceTag: `#11`,
+        word: `go`,
+        masked: `g_`,
+        missingChar: `o`,
+        arabic: `يذهب`,
+        options: [`o`, `u`, `a`, `e`],
+        correct: 0,
+        why: `فعل قصير ينتهي بحرف o الممدود /oʊ/ مثل الكلمات القصيرة no وso.`
+      },
+      {
+        id: `sp_12`,
+        type: `spelling`,
+        sourceTag: `#12`,
+        word: `service`,
+        masked: `serv_ce`,
+        missingChar: `i`,
+        arabic: `خدمة`,
+        options: [`e`, `i`, `a`, `y`],
+        correct: 1,
+        why: `تنتهي الكلمة بالمقطع -ice (serv-ice) بحرف i قبل ce، وتُنطق c بصوت /s/ لوجود e بعدها.`
+      },
+      {
+        id: `sp_13`,
+        type: `spelling`,
+        sourceTag: `#13`,
+        word: `borrow`,
+        masked: `b_rrow`,
+        missingChar: `o`,
+        arabic: `يستعير`,
+        options: [`a`, `u`, `o`, `e`],
+        correct: 2,
+        why: `تبدأ بـ bo (bor-row) مع تضعيف r، أما barrow بحرف a فتعني عربة يد ولا علاقة لها بالاستعارة.`
+      },
+      {
+        id: `sp_14`,
+        type: `spelling`,
+        sourceTag: `#14`,
+        word: `fever`,
+        masked: `f_ver`,
+        missingChar: `e`,
+        arabic: `حمى / حرارة`,
+        options: [`i`, `a`, `y`, `e`],
+        correct: 3,
+        why: `حرف e الأول في fever مفتوح وممدود بصوت /iː/ (مثل he وme)، فلا يُكتب i ولا y.`
+      },
+      {
+        id: `sp_15`,
+        type: `spelling`,
+        sourceTag: `#15`,
+        word: `houses`,
+        masked: `ho_ses`,
+        missingChar: `u`,
+        arabic: `منازل / بيوت`,
+        options: [`u`, `w`, `o`, `a`],
+        correct: 0,
+        why: `الصوت /aʊ/ في house / houses يُكتب دائماً بـ ou (حرف u بعد o) وليس ow.`
+      },
+      {
+        id: `sp_extra_3`,
+        type: `spelling`,
+        sourceTag: `إضافية`,
+        word: `exam`,
+        masked: `e_am`,
+        missingChar: `x`,
+        arabic: `اختبار / امتحان`,
+        options: [`z`, `x`, `s`, `k`],
+        correct: 1,
+        why: `كلمة exam اختصار لـ examination وتُكتب بحرف x الذي يُنطق هنا /ɡz/.`
+      },
+      {
+        id: `sp_extra_4`,
+        type: `spelling`,
+        sourceTag: `إضافية`,
+        word: `mechanic`,
+        masked: `me_hanic`,
+        missingChar: `c`,
+        arabic: `ميكانيكي`,
+        options: [`k`, `s`, `c`, `q`],
+        correct: 2,
+        why: `التركيبة ch في mechanic ذات أصل يوناني وتُنطق بصوت /k/ (كاف)، لذا نحتاج حرف c قبل h وليس k.`
+      },
+      {
+        id: `sp_16`,
+        type: `spelling`,
+        sourceTag: `#16`,
+        word: `teacher`,
+        masked: `teac_er`,
+        missingChar: `h`,
+        arabic: `معلم / مدرس`,
+        options: [`k`, `c`, `s`, `h`],
+        correct: 3,
+        why: `الفعل teach ينتهي بـ ch التي تُنطق /tʃ/ (تش)، ومع إضافة -er لاسم الفاعل تصبح teacher.`
+      },
+      {
+        id: `sp_17`,
+        type: `spelling`,
+        sourceTag: `#17`,
+        word: `librarian`,
+        masked: `librar_an`,
+        missingChar: `i`,
+        arabic: `أمين مكتبة`,
+        options: [`i`, `e`, `y`, `a`],
+        correct: 0,
+        why: `عند اشتقاق الوظيفة من library تُقلب y الأخيرة إلى i قبل إضافة -an فتصبح librarian.`
+      },
+      {
+        id: `sp_18`,
+        type: `spelling`,
+        sourceTag: `#18`,
+        word: `museum`,
+        masked: `mus_um`,
+        missingChar: `e`,
+        arabic: `متحف`,
+        options: [`i`, `e`, `a`, `u`],
+        correct: 1,
+        why: `تنتهي كلمة museum بالمقطع الكلاسيكي -eum (حرف e ثم u)؛ ونطقها /mjuːˈziːəm/ يجعل e أساسياً قبل u.`
+      },
+      {
+        id: `sp_19`,
+        type: `spelling`,
+        sourceTag: `#19`,
+        word: `flowers`,
+        masked: `fl_wers`,
+        missingChar: `o`,
+        arabic: `أزهار / ورود`,
+        options: [`a`, `u`, `o`, `e`],
+        correct: 2,
+        why: `الصوت /aʊ/ في flower / flowers يُكتب بـ ow (حرف o قبل w)، عكس houses التي تُكتب بـ ou.`
+      },
+      {
+        id: `sp_20`,
+        type: `spelling`,
+        sourceTag: `#20`,
+        word: `beautiful`,
+        masked: `be_utiful`,
+        missingChar: `a`,
+        arabic: `جميل`,
+        options: [`e`, `i`, `o`, `a`],
+        correct: 3,
+        why: `تبدأ الكلمة بثلاثة أحرف علة متتالية eau (b-eau-tiful)؛ تذكر التسلسل e-a-u حتى لا يسقط حرف a.`
+      },
+      {
+        id: `sp_21`,
+        type: `spelling`,
+        sourceTag: `#21`,
+        word: `farms - farmers`,
+        masked: `farms - farm_rs`,
+        missingChar: `e`,
+        arabic: `مزارع - مزارعون`,
+        options: [`e`, `a`, `o`, `i`],
+        correct: 0,
+        why: `اسم الفاعل من farm يُصاغ بإضافة -er (وليس -ar أو -or) ثم s الجمع فتصبح farmers.`
+      },
+      {
+        id: `sp_22`,
+        type: `spelling`,
+        sourceTag: `#22`,
+        word: `electricity`,
+        masked: `ele_tricity`,
+        missingChar: `c`,
+        arabic: `كهرباء`,
+        options: [`k`, `c`, `s`, `t`],
+        correct: 1,
+        why: `حرف c الأول قبل t يُنطق /k/ (كاف)، وهو نفسه جذر electric؛ بينما c الثاني قبل i يُنطق /s/ (سين).`
+      },
+      {
+        id: `sp_23`,
+        type: `spelling`,
+        sourceTag: `#23`,
+        word: `barber`,
+        masked: `barb_r`,
+        missingChar: `e`,
+        arabic: `حلاق`,
+        options: [`a`, `o`, `e`, `i`],
+        correct: 2,
+        why: `تنتهي كلمة barber بالمقطع -er (barb-er) وليس -ar أو -or رغم تشابه نطق المقطع الأخير.`
+      },
+      {
+        id: `sp_24`,
+        type: `spelling`,
+        sourceTag: `#24`,
+        word: `the whole`,
+        masked: `the _hole`,
+        missingChar: `w`,
+        arabic: `الكل / الجميع`,
+        options: [`h`, `v`, `f`, `w`],
+        correct: 3,
+        why: `تبدأ whole بحرف w الصامت قبل h؛ وهذا الحرف هو الذي يفرقها إملائياً عن كلمة hole (حفرة/ثقب).`
+      },
+      {
+        id: `sp_25`,
+        type: `spelling`,
+        sourceTag: `#25`,
+        word: `accountant`,
+        masked: `ac_ountant`,
+        missingChar: `c`,
+        arabic: `محاسب`,
+        options: [`c`, `k`, `s`, `q`],
+        correct: 0,
+        why: `تبدأ الكلمة بحرف c مضعف acc- (الأول يغلق المقطع الأول والثاني مع ou ليُقرأ /k/)، ولا يُكتب ck أبداً.`
+      },
+      {
+        id: `sp_26`,
+        type: `spelling`,
+        sourceTag: `#26`,
+        word: `bookshop`,
+        masked: `books_op`,
+        missingChar: `h`,
+        arabic: `متجر لبيع الكتب`,
+        options: [`c`, `h`, `t`, `k`],
+        correct: 1,
+        why: `كلمة مركبة من book + shop، وصوت /ʃ/ (شين) في shop يُكتب بالثنائي sh.`
+      },
+      {
+        id: `sp_27`,
+        type: `spelling`,
+        sourceTag: `#27`,
+        word: `haircut`,
+        masked: `h_ircut`,
+        missingChar: `a`,
+        arabic: `قص الشعر`,
+        options: [`e`, `i`, `a`, `o`],
+        correct: 2,
+        why: `مركبة من hair (شعر) + cut (قص)، وتُكتب hair بـ ai قبل r (بينما heir بحرف e تعني وريث).`
+      },
+      {
+        id: `sp_28`,
+        type: `spelling`,
+        sourceTag: `#28`,
+        word: `make up`,
+        masked: `mak_ up`,
+        missingChar: `e`,
+        arabic: `مكياج / أو يكوّن / يعوّض`,
+        options: [`a`, `i`, `y`, `e`],
+        correct: 3,
+        why: `تنتهي make بحرف e الصامت في النهاية ليُمد حرف a ويُقرأ /meɪk/.`
+      },
+      {
+        id: `sp_29`,
+        type: `spelling`,
+        sourceTag: `#29`,
+        word: `furniture`,
+        masked: `furnit_re`,
+        missingChar: `u`,
+        arabic: `أثاث`,
+        options: [`u`, `e`, `a`, `o`],
+        correct: 0,
+        why: `تنتهي باللاحقة -ture (furni-ture) التي تُنطق /tʃər/ (تشر)، وحرف u ثابت فيها مثل picture وfuture.`
+      },
+      {
+        id: `sp_30`,
+        type: `spelling`,
+        sourceTag: `#30`,
+        word: `lunch`,
+        masked: `l_nch`,
+        missingChar: `u`,
+        arabic: `غداء`,
+        options: [`a`, `u`, `o`, `e`],
+        correct: 1,
+        why: `صوت الفتحة القصيرة /ʌ/ في lunch يُكتب بحرف u (مثل sun وfun)، وقد يغري الصوت الطالب بوضع a أو o خطأً.`
+      },
+      {
+        id: `sp_31`,
+        type: `spelling`,
+        sourceTag: `#31`,
+        word: `dinner`,
+        masked: `di_ner`,
+        missingChar: `n`,
+        arabic: `عشاء`,
+        options: [`m`, `r`, `n`, `l`],
+        correct: 2,
+        why: `تحتوي dinner على n مضعفة (nn) لتبقي كسرة i قصيرة، بينما diner بحرف n واحد تعني مطعماً صغيراً.`
+      },
+      {
+        id: `sp_32`,
+        type: `spelling`,
+        sourceTag: `#32`,
+        word: `hurt`,
+        masked: `h_rt`,
+        missingChar: `u`,
+        arabic: `يؤذي / يؤلم`,
+        options: [`e`, `i`, `o`, `u`],
+        correct: 3,
+        why: `المقطع ur في hurt يُنطق /ɜːr/ تماماً مثل ir في shirt وer في her، لذا يجب الانتباه إلى أنه بحرف u.`
+      },
+      {
+        id: `sp_33`,
+        type: `spelling`,
+        sourceTag: `#33`,
+        word: `watch`,
+        masked: `wa_ch`,
+        missingChar: `t`,
+        arabic: `يشاهد / أو ساعة يد`,
+        options: [`t`, `s`, `c`, `k`],
+        correct: 0,
+        why: `بعد حرف العلة القصير غالباً ما يُكتب صوت /tʃ/ بالثلاثي tch (wa-tch) مثل catch وmatch.`
+      },
+      {
+        id: `sp_34`,
+        type: `spelling`,
+        sourceTag: `#34`,
+        word: `test`,
+        masked: `t_st`,
+        missingChar: `e`,
+        arabic: `اختبار`,
+        options: [`a`, `e`, `i`, `o`],
+        correct: 1,
+        why: `صوت /e/ القصير في test يُكتب بحرف e تماماً مثل rest وbest.`
+      },
+      {
+        id: `sp_35`,
+        type: `spelling`,
+        sourceTag: `#35`,
+        word: `degree`,
+        masked: `degr_e`,
+        missingChar: `e`,
+        arabic: `درجة علمية / شهادة`,
+        options: [`i`, `a`, `e`, `y`],
+        correct: 2,
+        why: `تنتهي كلمة degree بحرف e مضعف (ee) لتمد الصوت الطويل /iː/ في نهايتها.`
+      },
+      {
+        id: `sp_36`,
+        type: `spelling`,
+        sourceTag: `#36`,
+        word: `grass`,
+        masked: `gra_s`,
+        missingChar: `s`,
+        arabic: `عشب`,
+        options: [`c`, `z`, `t`, `s`],
+        correct: 3,
+        why: `الكلمات القصيرة ذات المقطع الواحد المنتهية بصوت /s/ بعد علة قصيرة تُضاعف فيها s (grass مثل class وglass).`
+      },
+      {
+        id: `sp_37`,
+        type: `spelling`,
+        sourceTag: `#37`,
+        word: `scientists`,
+        masked: `s_ientists`,
+        missingChar: `c`,
+        arabic: `علماء`,
+        options: [`c`, `s`, `k`, `t`],
+        correct: 0,
+        why: `تبدأ science وscientists بالثنائي sc حيث يظل حرف c صامتاً بعد s ولا يُنطق!`
+      },
+      {
+        id: `sp_38`,
+        type: `spelling`,
+        sourceTag: `#38`,
+        word: `graduation`,
+        masked: `gradua_ion`,
+        missingChar: `t`,
+        arabic: `تخرج`,
+        options: [`s`, `t`, `c`, `h`],
+        correct: 1,
+        why: `اللاحقة الاسمية الشائعة -tion تُنطق /ʃən/ (شَن) وتُكتب دائماً بحرف t (gradua-tion) وليس s أو sh.`
+      },
+      {
+        id: `sp_39`,
+        type: `spelling`,
+        sourceTag: `#39`,
+        word: `clouds`,
+        masked: `cl_uds`,
+        missingChar: `o`,
+        arabic: `غيوم / سحب`,
+        options: [`a`, `u`, `o`, `e`],
+        correct: 2,
+        why: `الصوت /aʊ/ في clouds يُكتب بالثنائي ou (o ثم u) مثل loud وhouses.`
+      },
+      {
+        id: `sp_40`,
+        type: `spelling`,
+        sourceTag: `#40`,
+        word: `crowded`,
+        masked: `cr_wded`,
+        missingChar: `o`,
+        arabic: `مزدحم`,
+        options: [`a`, `u`, `e`, `o`],
+        correct: 3,
+        why: `تُكتب crowd / crowded بالثنائي ow (o قبل w) لتعطي نفس الصوت /aʊ/، عكس clouds التي تستخدم ou.`
+      },
+      {
+        id: `sp_41`,
+        type: `spelling`,
+        sourceTag: `#41`,
+        word: `injure`,
+        masked: `in_ure`,
+        missingChar: `j`,
+        arabic: `يجرح / يصيب`,
+        options: [`j`, `g`, `d`, `z`],
+        correct: 0,
+        why: `صوت /dʒ/ (جيم معطشة) في وسط injure يُكتب بحرف j قبل u (وليس g لأن g قبل u تُنطق كالجيم القاهرية).`
+      },
+      {
+        id: `sp_42`,
+        type: `spelling`,
+        sourceTag: `#42`,
+        word: `sandals`,
+        masked: `sand_ls`,
+        missingChar: `a`,
+        arabic: `صندل / حذاء مفتوح`,
+        options: [`e`, `a`, `o`, `u`],
+        correct: 1,
+        why: `المقطع الثاني من sandals ينتهي بـ -als (حرف a قبل l) وليس -els أو -ols.`
+      },
+      {
+        id: `sp_43`,
+        type: `spelling`,
+        sourceTag: `#43`,
+        word: `mechanic`,
+        masked: `mechan_c`,
+        missingChar: `i`,
+        arabic: `ميكانيكي`,
+        options: [`e`, `a`, `i`, `y`],
+        correct: 2,
+        why: `تنتهي الصفة والاسم mechanic باللاحقة القياسية -ic (بحرف i قبل c) مثل traffic وpublic.`
+      },
+      {
+        id: `sp_44`,
+        type: `spelling`,
+        sourceTag: `#44`,
+        word: `vehicle`,
+        masked: `ve_icle`,
+        missingChar: `h`,
+        arabic: `مركبة / سيارة`,
+        options: [`i`, `c`, `k`, `h`],
+        correct: 3,
+        why: `تحتوي vehicle على حرف h صامت في وسطها بعد e (ve-h-icle)؛ سقوطه في الكتابة خطأ شائع جداً.`
+      },
+      {
+        id: `sp_45`,
+        type: `spelling`,
+        sourceTag: `#45`,
+        word: `worse`,
+        masked: `w_rse`,
+        missingChar: `o`,
+        arabic: `أسوأ (مقارنة)`,
+        options: [`o`, `u`, `e`, `a`],
+        correct: 0,
+        why: `التركيبة wor- في worse تُنطق /wɜːr/ (مثل work وword) بحرف o بعد w، فلا تخدعك لتكتبها u أو e.`
+      },
+      {
+        id: `sp_46`,
+        type: `spelling`,
+        sourceTag: `#46`,
+        word: `the worst`,
+        masked: `the wors_`,
+        missingChar: `t`,
+        arabic: `الأسوأ (تفضيل)`,
+        options: [`d`, `t`, `e`, `s`],
+        correct: 1,
+        why: `صيغة التفضيل الشاذة من bad هي the worst وتنتهي بحرف t (مثل most وbest)، بينما صيغة المقارنة worse تنتهي بـ e.`
+      },
+      {
+        id: `sp_47`,
+        type: `spelling`,
+        sourceTag: `#47`,
+        word: `starving`,
+        masked: `star_ing`,
+        missingChar: `v`,
+        arabic: `يتضور جوعاً / جائع جداً`,
+        options: [`f`, `w`, `v`, `b`],
+        correct: 2,
+        why: `أصل الفعل starve ينتهي بـ ve، وعند إضافة -ing تُحذف e ويبقى حرف v واضحاً.`
+      },
+      {
+        id: `sp_48`,
+        type: `spelling`,
+        sourceTag: `#48`,
+        word: `went`,
+        masked: `w_nt`,
+        missingChar: `e`,
+        arabic: `ذهب (ماضي go)`,
+        options: [`a`, `i`, `o`, `e`],
+        correct: 3,
+        why: `ماضي go هو went بحرف e، أما want (بحرف a) فكلمة مختلفة تماماً معناها «يريد».`
+      },
+      {
+        id: `sp_49`,
+        type: `spelling`,
+        sourceTag: `#49`,
+        word: `travelers`,
+        masked: `tr_velers`,
+        missingChar: `a`,
+        arabic: `مسافرون`,
+        options: [`a`, `e`, `o`, `u`],
+        correct: 0,
+        why: `المقطع الأول في travel / travelers يُكتب بحرف a الصريح (/ˈtræv/) وليس e أو o.`
+      },
+      {
+        id: `sp_50`,
+        type: `spelling`,
+        sourceTag: `#50`,
+        word: `upland`,
+        masked: `_pland`,
+        missingChar: `u`,
+        arabic: `مرتفعات / أراضٍ مرتفعة`,
+        options: [`a`, `u`, `o`, `e`],
+        correct: 1,
+        why: `كلمة مركبة من up (أعلى) + land (أرض)، وتبدأ بحرف u القصير /ʌ/.`
+      },
+      {
+        id: `sp_51`,
+        type: `spelling`,
+        sourceTag: `#51`,
+        word: `beautiful`,
+        masked: `beaut_ful`,
+        missingChar: `i`,
+        arabic: `جميل`,
+        options: [`e`, `y`, `i`, `a`],
+        correct: 2,
+        why: `أصلها beauty (تنتهي بـ y)، وعند إضافة اللاحقة -ful تُقلب y إلى i فتصبح beautiful.`
+      }
+    ];
+
+    /* =========================================================================
+       2A. PART TWO (A): 59 SYNONYM QUESTIONS
+           (All 55-list entries + 4 from Section 6: big, new, start, small)
+       ========================================================================= */
+    const SYNONYM_QUESTIONS = [
+      {
+        id: `syn_s6_1`,
+        type: `synonym`,
+        sourceTag: `قسم 6`,
+        target: `big`,
+        options: [`small`, `large`, `narrow`, `little`],
+        correct: 1,
+        why: `مرادف big (كبير) في الدفتر اليدوي هو large (ضخم/كبير). الخيارات small وlittle أضداد لها (صغير)، وnarrow تعني ضيق.`
+      },
+      {
+        id: `syn_s6_2`,
+        type: `synonym`,
+        sourceTag: `قسم 6`,
+        target: `new`,
+        options: [`old`, `ancient`, `modern`, `broken`],
+        correct: 2,
+        why: `مرادف new (جديد) في جدول المرادفات هو modern (حديث/عصري). أما old وancient فتعنيان قديم (عكسها).`
+      },
+      {
+        id: `syn_s6_3`,
+        type: `synonym`,
+        sourceTag: `قسم 6`,
+        target: `start`,
+        options: [`begin`, `end`, `stop`, `finish`],
+        correct: 0,
+        why: `مرادف start (يبدأ) هو begin (يبدأ). أما end وstop وfinish فكلها أضداد بمعنى ينتهي أو يتوقف.`
+      },
+      {
+        id: `syn_s6_4`,
+        type: `synonym`,
+        sourceTag: `قسم 6`,
+        target: `small`,
+        options: [`large`, `huge`, `wide`, `little`],
+        correct: 3,
+        why: `مرادف small (صغير) في الدفتر اليدوي هو little (صغير/قليل). أما large وhuge وwide فتعني كبير وواسع.`
+      },
+      {
+        id: `syn_1`,
+        type: `synonym`,
+        sourceTag: `#1`,
+        target: `library`,
+        options: [`bookshop`, `reading room`, `museum`, `bookstore`],
+        correct: 1,
+        why: `library هي مكتبة للاستعارة والقراءة، ومرادفها reading room / archive. فخ شهير: bookshop وbookstore هما متجر لبيع الكتب وليس للاستعارة.`
+      },
+      {
+        id: `syn_2`,
+        type: `synonym`,
+        sourceTag: `#2`,
+        target: `quiet`,
+        options: [`noisy`, `quite`, `calm`, `loud`],
+        correct: 2,
+        why: `quiet تعني هادئ، ومرادفها calm / silent / peaceful. احذر فخ التشابه الإملائي مع quite (نوعاً ما)، وفخ الضد noisy وloud (صاخب).`
+      },
+      {
+        id: `syn_3`,
+        type: `synonym`,
+        sourceTag: `#3`,
+        target: `quite`,
+        options: [`fairly`, `quiet`, `barely`, `silent`],
+        correct: 0,
+        why: `quite تعني نوعاً ما / تماماً، ومرادفها fairly / rather / very. بينما quiet وsilent تعنيان هادئ، وbarely تعني بالكاد (عكسها).`
+      },
+      {
+        id: `syn_4`,
+        type: `synonym`,
+        sourceTag: `#4`,
+        target: `stomachache`,
+        options: [`headache`, `migraine`, `fever`, `bellyache`],
+        correct: 3,
+        why: `stomachache تعني ألم المعدة/مغص، ومرادفها tummy ache / bellyache. أما headache وmigraine فللرأس وfever للحمى.`
+      },
+      {
+        id: `syn_5`,
+        type: `synonym`,
+        sourceTag: `#5`,
+        target: `headache`,
+        options: [`stomachache`, `migraine`, `bellyache`, `fever`],
+        correct: 1,
+        why: `headache تعني صداع / ألم الرأس، ومرادفها migraine / head pain. أما stomachache وbellyache فللمعدة.`
+      },
+      {
+        id: `syn_ex_1`,
+        type: `synonym`,
+        sourceTag: `إضافية`,
+        target: `sold`,
+        options: [`bought`, `borrowed`, `traded`, `lent`],
+        correct: 2,
+        why: `sold (باع — ماضي sell) مرادفها vended / traded. أما bought فمعناها اشترى (عكسها)، وborrowed استعار وlent أقرض.`
+      },
+      {
+        id: `syn_6`,
+        type: `synonym`,
+        sourceTag: `#6`,
+        target: `difficult`,
+        options: [`tough`, `easy`, `simple`, `light`],
+        correct: 0,
+        why: `difficult تعني صعب، ومرادفها hard / tough. أما easy وsimple فهما عكسها بمعنى سهل.`
+      },
+      {
+        id: `syn_7`,
+        type: `synonym`,
+        sourceTag: `#7`,
+        target: `useful`,
+        options: [`useless`, `harmful`, `careless`, `beneficial`],
+        correct: 3,
+        why: `useful تعني مفيد، ومرادفها helpful / beneficial. أما useless وharmful فهما أضداد بمعنى عديم الفائدة ومضر.`
+      },
+      {
+        id: `syn_8`,
+        type: `synonym`,
+        sourceTag: `#8`,
+        target: `electrician`,
+        options: [`auto mechanic`, `electrical technician`, `accountant`, `librarian`],
+        correct: 1,
+        why: `electrician هو كهربائي، ومرادفها electrical technician. البقية مهن مختلفة (ميكانيكي سيارات، محاسب، أمين مكتبة).`
+      },
+      {
+        id: `syn_9`,
+        type: `synonym`,
+        sourceTag: `#9`,
+        target: `novel`,
+        options: [`letter`, `poem`, `story`, `exam`],
+        correct: 2,
+        why: `novel تعني رواية، ومرادفها story / book. أما letter فرسالة وpoem قصيدة وexam اختبار.`
+      },
+      {
+        id: `syn_10`,
+        type: `synonym`,
+        sourceTag: `#10`,
+        target: `delicious`,
+        options: [`tasty`, `tasteless`, `awful`, `disgusting`],
+        correct: 0,
+        why: `delicious تعني لذيذ، ومرادفها tasty / yummy. الخيارات الثلاثة الباقية (tasteless, awful, disgusting) كلها أضدادها.`
+      },
+      {
+        id: `syn_ex_2`,
+        type: `synonym`,
+        sourceTag: `إضافية`,
+        target: `study`,
+        options: [`ignore`, `neglect`, `teach`, `learn`],
+        correct: 3,
+        why: `study تعني يدرس، ومرادفها learn / review. أما ignore وneglect فبمعنى يهمل (عكسها)، وteach تعني يعلّم (دور المعلم).`
+      },
+      {
+        id: `syn_11`,
+        type: `synonym`,
+        sourceTag: `#11`,
+        target: `go`,
+        options: [`come`, `leave`, `stay`, `arrive`],
+        correct: 1,
+        why: `go تعني يذهب، ومرادفها leave / move. بينما come وstay وarrive أضدادها بمعنى يأتي أو يبقى أو يصل.`
+      },
+      {
+        id: `syn_12`,
+        type: `synonym`,
+        sourceTag: `#12`,
+        target: `service`,
+        options: [`refusal`, `damage`, `assistance`, `problem`],
+        correct: 2,
+        why: `service تعني خدمة، ومرادفها assistance / help (مساعدة). الخيارات الأخرى سلبية ومخالفة للمعنى.`
+      },
+      {
+        id: `syn_13`,
+        type: `synonym`,
+        sourceTag: `#13`,
+        target: `borrow`,
+        options: [`take temporarily`, `lend`, `sell`, `give away`],
+        correct: 0,
+        why: `borrow تعني يستعير (أي يأخذ مؤقتاً: take temporarily). الفخ الشهير هو lend التي تعني يُقرض (عكسها).`
+      },
+      {
+        id: `syn_14`,
+        type: `synonym`,
+        sourceTag: `#14`,
+        target: `fever`,
+        options: [`bellyache`, `head pain`, `cough`, `high temperature`],
+        correct: 3,
+        why: `fever تعني حمى / حرارة، ومرادفها high temperature (ارتفاع درجة الحرارة).`
+      },
+      {
+        id: `syn_15`,
+        type: `synonym`,
+        sourceTag: `#15`,
+        target: `houses`,
+        options: [`offices`, `residences`, `schools`, `shops`],
+        correct: 1,
+        why: `houses تعني منازل / بيوت، ومرادفها homes / residences (مساكن).`
+      },
+      {
+        id: `syn_ex_3`,
+        type: `synonym`,
+        sourceTag: `إضافية`,
+        target: `exam`,
+        options: [`homework`, `lesson`, `quiz`, `degree`],
+        correct: 2,
+        why: `exam تعني اختبار / امتحان، ومرادفها test / quiz. أما degree فشهادة/درجة علمية وhomework واجب منزلي.`
+      },
+      {
+        id: `syn_ex_4`,
+        type: `synonym`,
+        sourceTag: `إضافية`,
+        target: `mechanic`,
+        options: [`repairer`, `barber`, `accountant`, `teacher`],
+        correct: 0,
+        why: `mechanic هو ميكانيكي، ومرادفها technician / repairer (فني/مصلح).`
+      },
+      {
+        id: `syn_16`,
+        type: `synonym`,
+        sourceTag: `#16`,
+        target: `teacher`,
+        options: [`student`, `learner`, `pupil`, `instructor`],
+        correct: 3,
+        why: `teacher تعني معلم / مدرس، ومرادفها instructor / educator. بينما student وlearner وpupil تعني طالب (عكسها).`
+      },
+      {
+        id: `syn_17`,
+        type: `synonym`,
+        sourceTag: `#17`,
+        target: `librarian`,
+        options: [`book seller`, `library keeper`, `author`, `student`],
+        correct: 1,
+        why: `librarian هو أمين المكتبة، ومرادفها library keeper. فخ: book seller بائع كتب في متجر وليس أمين مكتبة.`
+      },
+      {
+        id: `syn_18`,
+        type: `synonym`,
+        sourceTag: `#18`,
+        target: `museum`,
+        options: [`library`, `hospital`, `gallery`, `stadium`],
+        correct: 2,
+        why: `museum تعني متحف، ومرادفها gallery / exhibition (معرض/صالة عرض).`
+      },
+      {
+        id: `syn_19`,
+        type: `synonym`,
+        sourceTag: `#19`,
+        target: `flowers`,
+        options: [`blossoms`, `grass`, `roots`, `leaves`],
+        correct: 0,
+        why: `flowers تعني أزهار / ورود، ومرادفها blossoms / blooms. أما grass فعشب وleaves أوراق شجر.`
+      },
+      {
+        id: `syn_20`,
+        type: `synonym`,
+        sourceTag: `#20`,
+        target: `beautiful`,
+        options: [`ugly`, `plain`, `boring`, `attractive`],
+        correct: 3,
+        why: `beautiful تعني جميل، ومن مرادفاتها في #20: pretty / lovely / attractive. أما ugly فقبيح (عكسها).`
+      },
+      {
+        id: `syn_21`,
+        type: `synonym`,
+        sourceTag: `#21`,
+        target: `farms - farmers`,
+        options: [`drivers / roads`, `fields / growers`, `teachers / schools`, `sellers / shops`],
+        correct: 1,
+        why: `farms (مزارع) مرادفها fields (حقول)، وfarmers (مزارعون) مرادفها growers (زارعون).`
+      },
+      {
+        id: `syn_22`,
+        type: `synonym`,
+        sourceTag: `#22`,
+        target: `electricity`,
+        options: [`darkness`, `water`, `power`, `smoke`],
+        correct: 2,
+        why: `electricity تعني كهرباء، ومرادفها power / energy (طاقة).`
+      },
+      {
+        id: `syn_23`,
+        type: `synonym`,
+        sourceTag: `#23`,
+        target: `barber`,
+        options: [`hairdresser`, `tailor`, `mechanic`, `baker`],
+        correct: 0,
+        why: `barber هو حلاق، ومرادفها hairdresser (مصفف شعر).`
+      },
+      {
+        id: `syn_24`,
+        type: `synonym`,
+        sourceTag: `#24`,
+        target: `the whole`,
+        options: [`part`, `half`, `piece`, `entire`],
+        correct: 3,
+        why: `the whole تعني الكل / الجميع، ومرادفها all / entire. أما part وhalf وpiece فكلها تدل على الجزء (عكسها).`
+      },
+      {
+        id: `syn_25`,
+        type: `synonym`,
+        sourceTag: `#25`,
+        target: `accountant`,
+        options: [`lawyer`, `auditor`, `barber`, `driver`],
+        correct: 1,
+        why: `accountant هو محاسب، ومرادفها bookkeeper / auditor (مراجع حسابات/ماسك دفاتر).`
+      },
+      {
+        id: `syn_26`,
+        type: `synonym`,
+        sourceTag: `#26`,
+        target: `bookshop`,
+        options: [`library`, `reading room`, `bookstore`, `museum`],
+        correct: 2,
+        why: `bookshop تعني متجر لبيع الكتب، ومرادفها bookstore. احذر الخلط بينها وبين library (مكتبة قراءة واستعارة).`
+      },
+      {
+        id: `syn_27`,
+        type: `synonym`,
+        sourceTag: `#27`,
+        target: `haircut`,
+        options: [`trim`, `makeup`, `shave`, `hat`],
+        correct: 0,
+        why: `haircut تعني قص الشعر، ومرادفها trim / hairstyle.`
+      },
+      {
+        id: `syn_28`,
+        type: `synonym`,
+        sourceTag: `#28`,
+        target: `make up`,
+        options: [`furniture`, `sandals`, `clothes`, `cosmetics`],
+        correct: 3,
+        why: `make up (بمعنى مكياج) مرادفها cosmetics (مستحضرات تجميل)، ولها معنى آخر في الدفتر وهو form (يكوّن).`
+      },
+      {
+        id: `syn_29`,
+        type: `synonym`,
+        sourceTag: `#29`,
+        target: `furniture`,
+        options: [`cosmetics`, `furnishings`, `appliances`, `luggage`],
+        correct: 1,
+        why: `furniture تعني أثاث، ومرادفها furnishings (مفروشات وأثاث).`
+      },
+      {
+        id: `syn_30`,
+        type: `synonym`,
+        sourceTag: `#30`,
+        target: `lunch`,
+        options: [`supper`, `evening meal`, `midday meal`, `breakfast`],
+        correct: 2,
+        why: `lunch هو الغداء، ومرادفها midday meal (وجبة منتصف اليوم). فخ: supper وevening meal تعنيان العشاء!`
+      },
+      {
+        id: `syn_31`,
+        type: `synonym`,
+        sourceTag: `#31`,
+        target: `dinner`,
+        options: [`supper`, `midday meal`, `lunch`, `breakfast`],
+        correct: 0,
+        why: `dinner هو العشاء، ومرادفها supper / evening meal. بينما lunch / midday meal للغداء.`
+      },
+      {
+        id: `syn_32`,
+        type: `synonym`,
+        sourceTag: `#32`,
+        target: `hurt`,
+        options: [`heal`, `cure`, `protect`, `harm`],
+        correct: 3,
+        why: `hurt تعني يؤذي / يؤلم، ومرادفها injure / harm / ache. أما heal وcure وprotect فتعني يشفي ويحمي (عكسها).`
+      },
+      {
+        id: `syn_33`,
+        type: `synonym`,
+        sourceTag: `#33`,
+        target: `watch`,
+        options: [`ignore`, `observe`, `hide`, `sleep`],
+        correct: 1,
+        why: `watch (بمعنى يشاهد) مرادفها look at / observe (يراقب/ينظر). أما ignore فمعناها يتجاهل (عكسها).`
+      },
+      {
+        id: `syn_34`,
+        type: `synonym`,
+        sourceTag: `#34`,
+        target: `test`,
+        options: [`answer`, `result`, `exam`, `homework`],
+        correct: 2,
+        why: `test تعني اختبار، ومرادفها exam / quiz.`
+      },
+      {
+        id: `syn_35`,
+        type: `synonym`,
+        sourceTag: `#35`,
+        target: `degree`,
+        options: [`diploma`, `subject`, `schedule`, `lesson`],
+        correct: 0,
+        why: `degree تعني درجة علمية / شهادة، ومرادفها certificate / diploma / level.`
+      },
+      {
+        id: `syn_36`,
+        type: `synonym`,
+        sourceTag: `#36`,
+        target: `grass`,
+        options: [`clouds`, `sand`, `flowers`, `lawn`],
+        correct: 3,
+        why: `grass تعني عشب، ومرادفها lawn / turf (مسطح عشبي أخضر).`
+      },
+      {
+        id: `syn_37`,
+        type: `synonym`,
+        sourceTag: `#37`,
+        target: `scientists`,
+        options: [`travelers`, `researchers`, `residents`, `students`],
+        correct: 1,
+        why: `scientists تعني علماء، ومرادفها researchers / scholars (باحثون وعلماء).`
+      },
+      {
+        id: `syn_38`,
+        type: `synonym`,
+        sourceTag: `#38`,
+        target: `graduation`,
+        options: [`enrollment`, `admission`, `commencement`, `registration`],
+        correct: 2,
+        why: `graduation تعني تخرج، ومرادفها completion / commencement (حفل التخرج/إتمام الدراسة). أما enrollment وadmission فهما الالتحاق (عكسها).`
+      },
+      {
+        id: `syn_39`,
+        type: `synonym`,
+        sourceTag: `#39`,
+        target: `clouds`,
+        options: [`mist`, `clear sky`, `sunshine`, `starlight`],
+        correct: 0,
+        why: `clouds تعني غيوم / سحب، ومرادفها في القائمة mist / fog (ضباب/سحب خفيفة). أما clear sky فتعني سماء صافية (عكسها).`
+      },
+      {
+        id: `syn_40`,
+        type: `synonym`,
+        sourceTag: `#40`,
+        target: `crowded`,
+        options: [`empty`, `uncrowded`, `quiet`, `packed`],
+        correct: 3,
+        why: `crowded تعني مزدحم، ومرادفها packed / busy / full. أما empty وuncrowded فتعنيان فارغ (عكسها).`
+      },
+      {
+        id: `syn_41`,
+        type: `synonym`,
+        sourceTag: `#41`,
+        target: `injure`,
+        options: [`heal`, `wound`, `cure`, `protect`],
+        correct: 1,
+        why: `injure تعني يجرح / يصيب، ومرادفها hurt / harm / wound. أما heal وcure وprotect فأضدادها.`
+      },
+      {
+        id: `syn_42`,
+        type: `synonym`,
+        sourceTag: `#42`,
+        target: `sandals`,
+        options: [`boots`, `gloves`, `slippers`, `helmets`],
+        correct: 2,
+        why: `sandals تعني صندل / حذاء مفتوح، ومرادفها slippers / flip-flops. أما boots فهي أحذية مغلقة (عكسها).`
+      },
+      {
+        id: `syn_43`,
+        type: `synonym`,
+        sourceTag: `#43`,
+        target: `mechanic`,
+        options: [`repairman`, `passenger`, `customer`, `salesman`],
+        correct: 0,
+        why: `mechanic تعني ميكانيكي، ومرادفها في #43: repairman / technician.`
+      },
+      {
+        id: `syn_44`,
+        type: `synonym`,
+        sourceTag: `#44`,
+        target: `vehicle`,
+        options: [`station`, `road`, `driver`, `transport`],
+        correct: 3,
+        why: `vehicle تعني مركبة / سيارة، ومرادفها car / transport (وسيلة نقل).`
+      },
+      {
+        id: `syn_45`,
+        type: `synonym`,
+        sourceTag: `#45`,
+        target: `worse`,
+        options: [`better`, `inferior`, `the best`, `superior`],
+        correct: 1,
+        why: `worse تعني أسوأ (مقارنة)، ومرادفها inferior / poorer. أما better وsuperior وthe best فكلها تدل على الأفضل (عكسها).`
+      },
+      {
+        id: `syn_46`,
+        type: `synonym`,
+        sourceTag: `#46`,
+        target: `the worst`,
+        options: [`the best`, `better`, `poorest`, `highest`],
+        correct: 2,
+        why: `the worst تعني الأسوأ (تفضيل)، ومرادفها poorest / lowest. أما the best وbetter فهما الأفضل.`
+      },
+      {
+        id: `syn_47`,
+        type: `synonym`,
+        sourceTag: `#47`,
+        target: `starving`,
+        options: [`famished`, `full`, `satisfied`, `sleepy`],
+        correct: 0,
+        why: `starving تعني يتضور جوعاً / جائع جداً، ومرادفها very hungry / famished. أما full وsatisfied فتعنيان شبعان (عكسها).`
+      },
+      {
+        id: `syn_48`,
+        type: `synonym`,
+        sourceTag: `#48`,
+        target: `went`,
+        options: [`came`, `arrived`, `stayed`, `departed`],
+        correct: 3,
+        why: `went تعني ذهب (ماضي go)، ومرادفها left / departed (غادر). أما came وarrived فتعنيان جاء ووصل (عكسها).`
+      },
+      {
+        id: `syn_49`,
+        type: `synonym`,
+        sourceTag: `#49`,
+        target: `travelers`,
+        options: [`residents`, `voyagers`, `locals`, `citizens`],
+        correct: 1,
+        why: `travelers تعني مسافرون، ومرادفها passengers / tourists / voyagers. أما residents وlocals فتعنيان مقيمون (عكسها).`
+      },
+      {
+        id: `syn_50`,
+        type: `synonym`,
+        sourceTag: `#50`,
+        target: `upland`,
+        options: [`lowland`, `valley`, `highland`, `coast`],
+        correct: 2,
+        why: `upland تعني مرتفعات، ومرادفها highland / hills. أما lowland وvalley فتعنيان منخفضات ووادي (عكسها).`
+      },
+      {
+        id: `syn_51`,
+        type: `synonym`,
+        sourceTag: `#51`,
+        target: `beautiful`,
+        options: [`gorgeous`, `ugly`, `awful`, `ordinary`],
+        correct: 0,
+        why: `beautiful تعني جميل، ومن مرادفاتها في #51: pretty / lovely / gorgeous (رائع الجمال). أما ugly وawful فأضداد.`
+      }
+    ];
+
+    /* =========================================================================
+       2B. PART TWO (B): 28 OPPOSITE QUESTIONS
+           (All 25 distinct opposite words in the 55-list + 3 from Section 6)
+       ========================================================================= */
+    const OPPOSITE_QUESTIONS = [
+      {
+        id: `opp_s6_1`,
+        type: `opposite`,
+        sourceTag: `قسم 6`,
+        target: `big`,
+        options: [`large`, `small`, `huge`, `tall`],
+        correct: 1,
+        why: `عكس big (كبير) في الدفتر اليدوي هو small (صغير). أما large وhuge فهما مرادفات لـ big.`
+      },
+      {
+        id: `opp_s6_2`,
+        type: `opposite`,
+        sourceTag: `قسم 6`,
+        target: `new`,
+        options: [`modern`, `recent`, `old`, `fresh`],
+        correct: 2,
+        why: `عكس new (جديد) في جدول الأضداد هو old (قديم). أما modern وrecent فتعنيان حديث (مرادف).`
+      },
+      {
+        id: `opp_s6_3`,
+        type: `opposite`,
+        sourceTag: `قسم 6`,
+        target: `start`,
+        options: [`end`, `begin`, `open`, `launch`],
+        correct: 0,
+        why: `عكس start (يبدأ) هو end (ينتهي). أما begin فهي مرادفها بمعنى يبدأ.`
+      },
+      {
+        id: `opp_2`,
+        type: `opposite`,
+        sourceTag: `#2`,
+        target: `quiet`,
+        options: [`calm`, `silent`, `peaceful`, `noisy`],
+        correct: 3,
+        why: `quiet تعني هادئ، وعكسها noisy / loud (صاخب/مزعج). الخيارات calm وsilent وpeaceful كلها مرادفات لـ quiet.`
+      },
+      {
+        id: `opp_3`,
+        type: `opposite`,
+        sourceTag: `#3`,
+        target: `quite`,
+        options: [`fairly`, `barely`, `rather`, `very`],
+        correct: 1,
+        why: `quite تعني نوعاً ما / تماماً، وعكسها slightly / barely (بالكاد/بصعوبة). أما fairly وrather وvery فمرادفات لها.`
+      },
+      {
+        id: `opp_ex_1`,
+        type: `opposite`,
+        sourceTag: `إضافية`,
+        target: `sold`,
+        options: [`vended`, `traded`, `bought`, `paid`],
+        correct: 2,
+        why: `sold تعني باع، وعكسها bought (اشترى). أما vended وtraded فمرادفات لـ sold.`
+      },
+      {
+        id: `opp_6`,
+        type: `opposite`,
+        sourceTag: `#6`,
+        target: `difficult`,
+        options: [`easy`, `hard`, `tough`, `heavy`],
+        correct: 0,
+        why: `difficult تعني صعب، وعكسها easy / simple (سهل). أما hard وtough فهما مرادفات لـ difficult.`
+      },
+      {
+        id: `opp_7`,
+        type: `opposite`,
+        sourceTag: `#7`,
+        target: `useful`,
+        options: [`helpful`, `beneficial`, `careful`, `useless`],
+        correct: 3,
+        why: `useful تعني مفيد، وعكسها useless / harmful (عديم الفائدة). أما helpful وbeneficial فمرادفات لها.`
+      },
+      {
+        id: `opp_10`,
+        type: `opposite`,
+        sourceTag: `#10`,
+        target: `delicious`,
+        options: [`tasty`, `tasteless`, `yummy`, `sweet`],
+        correct: 1,
+        why: `delicious تعني لذيذ، وعكسها tasteless / awful / disgusting (عديم الطعم/سيئ). أما tasty وyummy فمرادفات.`
+      },
+      {
+        id: `opp_ex_2`,
+        type: `opposite`,
+        sourceTag: `إضافية`,
+        target: `study`,
+        options: [`learn`, `review`, `neglect`, `read`],
+        correct: 2,
+        why: `study تعني يدرس، وعكسها ignore / neglect (يهمل). أما learn وreview فمرادفات لـ study.`
+      },
+      {
+        id: `opp_11`,
+        type: `opposite`,
+        sourceTag: `#11`,
+        target: `go`,
+        options: [`come`, `leave`, `move`, `walk`],
+        correct: 0,
+        why: `go تعني يذهب، وعكسها come / stay (يأتي/يبقى). أما leave وmove فمرادفات لها.`
+      },
+      {
+        id: `opp_13`,
+        type: `opposite`,
+        sourceTag: `#13`,
+        target: `borrow`,
+        options: [`take`, `keep`, `use`, `lend`],
+        correct: 3,
+        why: `borrow تعني يستعير (يأخذ مؤقتاً)، وعكسها lend (يُقرض/يعطي مؤقتاً).`
+      },
+      {
+        id: `opp_16`,
+        type: `opposite`,
+        sourceTag: `#16`,
+        target: `teacher`,
+        options: [`instructor`, `student`, `educator`, `professor`],
+        correct: 1,
+        why: `teacher تعني معلم، وعكسها student (طالب). أما instructor وeducator فمرادفات لـ teacher.`
+      },
+      {
+        id: `opp_20`,
+        type: `opposite`,
+        sourceTag: `#20 & #51`,
+        target: `beautiful`,
+        options: [`pretty`, `lovely`, `ugly`, `gorgeous`],
+        correct: 2,
+        why: `beautiful تعني جميل، وعكسها ugly (قبيح). الخيارات pretty وlovely وgorgeous كلها مرادفات لـ beautiful.`
+      },
+      {
+        id: `opp_24`,
+        type: `opposite`,
+        sourceTag: `#24`,
+        target: `the whole`,
+        options: [`part`, `all`, `entire`, `total`],
+        correct: 0,
+        why: `the whole تعني الكل / الجميع، وعكسها part (جزء). أما all وentire فمرادفات لها.`
+      },
+      {
+        id: `opp_32`,
+        type: `opposite`,
+        sourceTag: `#32`,
+        target: `hurt`,
+        options: [`injure`, `harm`, `ache`, `heal`],
+        correct: 3,
+        why: `hurt تعني يؤذي / يؤلم، وعكسها heal / cure (يشفي). أما injure وharm وache فمرادفات لـ hurt.`
+      },
+      {
+        id: `opp_33`,
+        type: `opposite`,
+        sourceTag: `#33`,
+        target: `watch`,
+        options: [`observe`, `ignore`, `look at`, `follow`],
+        correct: 1,
+        why: `watch تعني يشاهد / يلاحظ، وعكسها ignore (يتجاهل). أما observe وlook at فمرادفات لـ watch.`
+      },
+      {
+        id: `opp_38`,
+        type: `opposite`,
+        sourceTag: `#38`,
+        target: `graduation`,
+        options: [`completion`, `commencement`, `enrollment`, `success`],
+        correct: 2,
+        why: `graduation تعني تخرج، وعكسها enrollment / admission (التحاق/قبول في البداية). أما completion وcommencement فمرادفات للتخرج.`
+      },
+      {
+        id: `opp_39`,
+        type: `opposite`,
+        sourceTag: `#39`,
+        target: `clouds`,
+        options: [`clear sky`, `mist`, `fog`, `rain`],
+        correct: 0,
+        why: `clouds تعني غيوم / سحب، وعكسها clear sky (سماء صافية). أما mist وfog فمرادفاتها في القائمة.`
+      },
+      {
+        id: `opp_40`,
+        type: `opposite`,
+        sourceTag: `#40`,
+        target: `crowded`,
+        options: [`packed`, `busy`, `full`, `empty`],
+        correct: 3,
+        why: `crowded تعني مزدحم، وعكسها empty / uncrowded (فارغ). أما packed وbusy وfull فمرادفات لـ crowded.`
+      },
+      {
+        id: `opp_41`,
+        type: `opposite`,
+        sourceTag: `#41`,
+        target: `injure`,
+        options: [`hurt`, `protect`, `harm`, `wound`],
+        correct: 1,
+        why: `injure تعني يجرح / يصيب، وعكسها heal / protect (يشفي/يحمي). أما hurt وharm وwound فمرادفات لـ injure.`
+      },
+      {
+        id: `opp_42`,
+        type: `opposite`,
+        sourceTag: `#42`,
+        target: `sandals`,
+        options: [`slippers`, `flip-flops`, `boots`, `socks`],
+        correct: 2,
+        why: `sandals تعني صندل (حذاء مفتوح)، وعكسها boots (أحذية مغلقة وطويلة). أما slippers وflip-flops فمرادفات لها.`
+      },
+      {
+        id: `opp_45`,
+        type: `opposite`,
+        sourceTag: `#45`,
+        target: `worse`,
+        options: [`better`, `the best`, `inferior`, `poorer`],
+        correct: 0,
+        why: `worse صيغة مقارنة (أسوأ)، لذا عكسها صيغة المقارنة نفسها وهي better (أفضل)! فخ: the best للتفضيل وليس للمقارنة.`
+      },
+      {
+        id: `opp_46`,
+        type: `opposite`,
+        sourceTag: `#46`,
+        target: `the worst`,
+        options: [`better`, `poorest`, `lowest`, `the best`],
+        correct: 3,
+        why: `the worst صيغة تفضيل (الأسوأ)، لذا عكسها صيغة التفضيل نفسها وهي the best (الأفضل)، وليس better.`
+      },
+      {
+        id: `opp_47`,
+        type: `opposite`,
+        sourceTag: `#47`,
+        target: `starving`,
+        options: [`famished`, `full`, `hungry`, `empty`],
+        correct: 1,
+        why: `starving تعني جائع جداً، وعكسها full / satisfied (شبعان). أما famished وhungry فمرادفات للجوع.`
+      },
+      {
+        id: `opp_48`,
+        type: `opposite`,
+        sourceTag: `#48`,
+        target: `went`,
+        options: [`left`, `departed`, `arrived`, `walked`],
+        correct: 2,
+        why: `went تعني ذهب (ماضي go)، وعكسها came / arrived (جاء/وصل). أما left وdeparted فمرادفات لـ went.`
+      },
+      {
+        id: `opp_49`,
+        type: `opposite`,
+        sourceTag: `#49`,
+        target: `travelers`,
+        options: [`residents`, `passengers`, `tourists`, `voyagers`],
+        correct: 0,
+        why: `travelers تعني مسافرون، وعكسها residents / locals (مقيمون/سكان محليون). البقية مرادفات لـ travelers.`
+      },
+      {
+        id: `opp_50`,
+        type: `opposite`,
+        sourceTag: `#50`,
+        target: `upland`,
+        options: [`highland`, `hills`, `mountains`, `lowland`],
+        correct: 3,
+        why: `upland تعني مرتفعات، وعكسها lowland / valley (منخفضات). أما highland وhills فمرادفات لـ upland.`
+      }
+    ];
+
+    const ALL_QUESTIONS = [
+      ...SPELLING_QUESTIONS,
+      ...SYNONYM_QUESTIONS,
+      ...OPPOSITE_QUESTIONS
+    ];
+
+    const QUESTION_MAP = {};
+    ALL_QUESTIONS.forEach((q, idx) => {
+      q.globalNum = idx + 1;
+      QUESTION_MAP[q.id] = q;
+    });
+
+    let appState = {
+      answers: {},
+      sectionFilter: `all`,
+      statusFilter: `all`,
+      viewMode: `list`,
+      alwaysExplain: false,
+      searchQuery: ``,
+      focusIndex: 0
+    };
+
+    async function saveState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (e) {
+        // Ignore persistence errors silently in non-hosted preview
+      }
+    }
+
+    function getFilteredQuestions() {
+      const qStr = (appState.searchQuery || ``).trim().toLowerCase();
+      return ALL_QUESTIONS.filter((q) => {
+        if (appState.sectionFilter !== `all` && q.type !== appState.sectionFilter) {
+          return false;
+        }
+        const chosen = appState.answers[q.id];
+        const isAnswered = typeof chosen === `number`;
+        const isCorrect = isAnswered && chosen === q.correct;
+
+        if (appState.statusFilter === `unanswered` && isAnswered) return false;
+        if (appState.statusFilter === `correct` && !isCorrect) return false;
+        if (appState.statusFilter === `wrong` && (!isAnswered || isCorrect)) return false;
+
+        if (qStr) {
+          const hay = [
+            q.word || ``,
+            q.target || ``,
+            q.arabic || ``,
+            q.why || ``,
+            ...(q.options || [])
+          ].join(` `).toLowerCase();
+          if (!hay.includes(qStr)) return false;
+        }
+        return true;
+      });
+    }
+
+    function computeStats() {
+      const counts = {
+        total: ALL_QUESTIONS.length,
+        answered: 0,
+        correct: 0,
+        spelling: { total: SPELLING_QUESTIONS.length, answered: 0, correct: 0 },
+        synonym: { total: SYNONYM_QUESTIONS.length, answered: 0, correct: 0 },
+        opposite: { total: OPPOSITE_QUESTIONS.length, answered: 0, correct: 0 }
+      };
+
+      ALL_QUESTIONS.forEach((q) => {
+        const chosen = appState.answers[q.id];
+        if (typeof chosen === `number`) {
+          counts.answered += 1;
+          counts[q.type].answered += 1;
+          if (chosen === q.correct) {
+            counts.correct += 1;
+            counts[q.type].correct += 1;
+          }
+        }
+      });
+
+      return counts;
+    }
+
+    function updateStatsUI() {
+      const s = computeStats();
+      const acc = s.answered > 0 ? Math.round((s.correct / s.answered) * 100) : 0;
+
+      const elTotalScore = document.getElementById(`stat-total-score`);
+      const elAccChip = document.getElementById(`stat-accuracy-chip`);
+      const elBarTotal = document.getElementById(`bar-total`);
+      const elTotalCap = document.getElementById(`stat-total-caption`);
+      const elTotalCard = document.getElementById(`stat-card-total`);
+
+      if (elTotalScore) elTotalScore.textContent = `${s.correct} / ${s.total}`;
+      if (elAccChip) {
+        elAccChip.textContent = `${acc}% دقة`;
+        elAccChip.dataset.status = s.answered === 0 ? `info` : (acc >= 75 ? `ok` : `alert`);
+      }
+      if (elTotalCard) {
+        elTotalCard.dataset.status = s.answered === 0 ? `info` : (acc >= 75 ? `ok` : `alert`);
+      }
+      if (elBarTotal) elBarTotal.style.width = `${Math.round((s.answered / s.total) * 100)}%`;
+      if (elTotalCap) {
+        if (s.answered === 0) {
+          elTotalCap.textContent = `لم تبدأ الإجابة بعد — اختر أي سؤال للبدء`;
+        } else {
+          const wrongCount = s.answered - s.correct;
+          elTotalCap.textContent = `أجبت عن ${s.answered} من ${s.total} سؤالاً (${wrongCount} بحاجة للمراجعة)`;
+        }
+      }
+
+      const mapTypes = [
+        { key: `spelling`, scoreId: `stat-spelling-score`, ansId: `stat-spelling-answered`, barId: `bar-spelling` },
+        { key: `synonym`, scoreId: `stat-syn-score`, ansId: `stat-syn-answered`, barId: `bar-syn` },
+        { key: `opposite`, scoreId: `stat-opp-score`, ansId: `stat-opp-answered`, barId: `bar-opp` }
+      ];
+
+      mapTypes.forEach((item) => {
+        const d = s[item.key];
+        const elSc = document.getElementById(item.scoreId);
+        const elAn = document.getElementById(item.ansId);
+        const elBr = document.getElementById(item.barId);
+        if (elSc) elSc.textContent = `${d.correct} / ${d.total}`;
+        if (elAn) elAn.textContent = `${d.answered} مجاب`;
+        if (elBr) elBr.style.width = `${Math.round((d.answered / d.total) * 100)}%`;
+      });
+    }
+
+    function updateControlButtonsUI() {
+      const sections = [`all`, `spelling`, `synonym`, `opposite`];
+      sections.forEach((sec) => {
+        const btn = document.getElementById(`sec-${sec}`);
+        if (btn) btn.setAttribute(`aria-pressed`, appState.sectionFilter === sec ? `true` : `false`);
+      });
+
+      const statuses = [`all`, `unanswered`, `wrong`, `correct`];
+      statuses.forEach((st) => {
+        const btn = document.getElementById(`st-${st}`);
+        if (btn) btn.setAttribute(`aria-pressed`, appState.statusFilter === st ? `true` : `false`);
+      });
+
+      const btnList = document.getElementById(`mode-list`);
+      const btnFocus = document.getElementById(`mode-focus`);
+      const btnExplain = document.getElementById(`toggle-study`);
+      if (btnList) btnList.setAttribute(`aria-pressed`, appState.viewMode === `list` ? `true` : `false`);
+      if (btnFocus) btnFocus.setAttribute(`aria-pressed`, appState.viewMode === `focus` ? `true` : `false`);
+      if (btnExplain) btnExplain.setAttribute(`aria-pressed`, appState.alwaysExplain ? `true` : `false`);
+    }
+
+    function buildMaskedWordHtml(q, chosenIndex) {
+      const parts = q.masked.split(`_`);
+      const isAnswered = typeof chosenIndex === `number`;
+      let slotText = `_`;
+      let slotClass = `blank-slot`;
+
+      if (isAnswered) {
+        slotText = q.options[chosenIndex];
+        slotClass = chosenIndex === q.correct ? `blank-slot blank-slot--ok` : `blank-slot blank-slot--err`;
+      }
+
+      const before = parts[0] || ``;
+      const after = parts.slice(1).join(`_`) || ``;
+
+      let correctionNote = ``;
+      if (isAnswered && chosenIndex !== q.correct) {
+        correctionNote = ` <span class="chip" data-status="ok">الصحيح: <bdi dir="ltr">${q.word}</bdi></span>`;
+      }
+
+      return `<span class="word-puzzle">${before}<span class="${slotClass}">${slotText}</span>${after}</span>${correctionNote}`;
+    }
+
+    function renderQuestionCard(q) {
+      const chosen = appState.answers[q.id];
+      const isAnswered = typeof chosen === `number`;
+      const isCorrect = isAnswered && chosen === q.correct;
+      const cardState = !isAnswered ? `unanswered` : (isCorrect ? `correct` : `wrong`);
+
+      let typeChip = ``;
+      if (q.type === `spelling`) {
+        typeChip = `<span class="chip" data-status="info">إملاء الحرف الناقص</span>`;
+      } else if (q.type === `synonym`) {
+        typeChip = `<span class="chip" data-status="ok">مرادف (Synonym)</span>`;
+      } else {
+        typeChip = `<span class="chip" data-status="opp">عكس / ضد (Opposite)</span>`;
+      }
+
+      let resultChip = ``;
+      if (isAnswered) {
+        resultChip = isCorrect
+          ? `<span class="chip" data-status="ok">إجابة صحيحة</span>`
+          : `<span class="chip" data-status="alert">إجابة خاطئة</span>`;
+      }
+
+      let promptHtml = ``;
+      if (q.type === `spelling`) {
+        promptHtml = `
+          <div class="spelling-prompt">
+            <div>${buildMaskedWordHtml(q, chosen)}</div>
+            <div class="meaning-box">
+              <span class="meaning-label">معنى الكلمة</span>
+              <span class="meaning-text">${q.arabic}</span>
+            </div>
+          </div>
+        `;
+      } else if (q.type === `synonym`) {
+        promptHtml = `
+          <div class="vocab-prompt">
+            <span>اختر المرادف (<bdi dir="ltr">Synonym</bdi>) الأقرب لكلمة:</span>
+            <span class="target-word-pill">${q.target}</span>
+          </div>
+        `;
+      } else {
+        promptHtml = `
+          <div class="vocab-prompt">
+            <span>اختر العكس / المضاد (<bdi dir="ltr">Opposite</bdi>) الصحيح لكلمة:</span>
+            <span class="target-word-pill">${q.target}</span>
+          </div>
+        `;
+      }
+
+      const gridClass = q.type === `spelling` ? `options-grid options-grid--letters` : `options-grid`;
+      const valClass = q.type === `spelling` ? `option-val option-val--letter` : `option-val`;
+
+      const optionsHtml = q.options.map((opt, idx) => {
+        let choiceState = ``;
+        if (isAnswered) {
+          if (idx === q.correct) choiceState = `correct`;
+          else if (idx === chosen) choiceState = `wrong`;
+        }
+        const stateAttr = choiceState ? `data-choice-state="${choiceState}"` : ``;
+        return `
+          <button type="button" class="option-btn" ${stateAttr} onclick="selectAnswer('${q.id}', ${idx})">
+            <span class="option-key">${OPTION_KEYS[idx]}</span>
+            <span class="${valClass}">${opt}</span>
+          </button>
+        `;
+      }).join(``);
+
+      const showWhy = isAnswered || appState.alwaysExplain;
+      const whyTone = !isAnswered ? `info` : (isCorrect ? `ok` : `wrong`);
+      const whyHtml = showWhy ? `
+        <div class="why-box" data-tone="${whyTone}">
+          <div class="why-title">
+            <i data-lucide="lightbulb" aria-hidden="true" width="16" height="16"></i>
+            <span>ليش؟ (التعليل الإملائي والدلالي)</span>
+          </div>
+          <p class="why-text">${q.why}</p>
+        </div>
+      ` : ``;
+
+      return `
+        <article class="q-card" id="card-${q.id}" data-state="${cardState}">
+          <div class="q-card-top">
+            <div class="q-badges">
+              <span class="q-index">سؤال ${q.globalNum}</span>
+              <span class="chip" data-status="neutral">الدفتر: ${q.sourceTag}</span>
+              ${typeChip}
+            </div>
+            <div>${resultChip}</div>
+          </div>
+          ${promptHtml}
+          <div class="${gridClass}" role="group" aria-label="خيارات السؤال ${q.globalNum}">
+            ${optionsHtml}
+          </div>
+          ${whyHtml}
+        </article>
+      `;
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById(`quiz-container`);
+      if (!container) return;
+
+      const filtered = getFilteredQuestions();
+      updateStatsUI();
+      updateControlButtonsUI();
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <i data-lucide="search-x" aria-hidden="true" width="32" height="32"></i>
+            <h2 class="section-title">لا توجد أسئلة مطابقة للتصفية الحالية</h2>
+            <p class="section-desc">جرّب مسح نص البحث أو تغيير مرشح القسم أو حالة الإجابة لعرض الأسئلة.</p>
+            <button type="button" class="action-btn action-btn--primary" onclick="clearFilters()">عرض جميع الأسئلة (142)</button>
+          </div>
+        `;
+        refreshIcons();
+        return;
+      }
+
+      if (appState.viewMode === `focus`) {
+        if (appState.focusIndex >= filtered.length) appState.focusIndex = filtered.length - 1;
+        if (appState.focusIndex < 0) appState.focusIndex = 0;
+
+        const currentQ = filtered[appState.focusIndex];
+        const dotsHtml = filtered.map((q, idx) => {
+          const ch = appState.answers[q.id];
+          const isAns = typeof ch === `number`;
+          const dotState = !isAns ? `` : (ch === q.correct ? `correct` : `wrong`);
+          const dotAttr = dotState ? `data-dot-state="${dotState}"` : ``;
+          const currentAttr = idx === appState.focusIndex ? `aria-current="true"` : ``;
+          return `<button type="button" class="jump-dot" ${dotAttr} ${currentAttr} onclick="jumpToFocus(${idx})">${idx + 1}</button>`;
+        }).join(``);
+
+        container.innerHTML = `
+          <div class="focus-shell">
+            <div class="focus-nav-bar">
+              <button type="button" class="action-btn" ${appState.focusIndex === 0 ? `disabled` : ``} onclick="stepFocus(-1)">
+                <i data-lucide="arrow-right" aria-hidden="true" width="16" height="16"></i>
+                السؤال السابق
+              </button>
+              <span class="control-label">بطاقة ${appState.focusIndex + 1} من ${filtered.length}</span>
+              <button type="button" class="action-btn action-btn--primary" ${appState.focusIndex >= filtered.length - 1 ? `disabled` : ``} onclick="stepFocus(1)">
+                السؤال التالي
+                <i data-lucide="arrow-left" aria-hidden="true" width="16" height="16"></i>
+              </button>
+            </div>
+            ${renderQuestionCard(currentQ)}
+            <div class="jump-dots" aria-label="الانتقال السريع بين البطاقات">${dotsHtml}</div>
+          </div>
+        `;
+        refreshIcons();
+        return;
+      }
+
+      // List view grouped cleanly by section
+      const groups = [
+        {
+          key: `spelling`,
+          title: `القسم الأول: إملاء الحرف الناقص لجميع الكلمات الـ 55`,
+          desc: `اختر الحرف الصحيح لإكمال كل كلمة من الـ 51 كلمة المرقمة + الكلمات الأربع الإضافية (sold, study, exam, mechanic) من بين 4 حروف متقاربة ومحيّرة في الشكل أو النطق.`
+        },
+        {
+          key: `synonym`,
+          title: `القسم الثاني (أ): المرادفات (Synonym)`,
+          desc: `اختر الكلمة الإنجليزية المطابقة في المعنى لجميع الكلمات الـ 55 بالإضافة إلى كلمات القسم السادس في الدفتر اليدوي.`
+        },
+        {
+          key: `opposite`,
+          title: `القسم الثاني (ب): الأضداد والعكس (Opposite)`,
+          desc: `اختر المضاد الإنجليزي الصحيح لجميع الكلمات التي ورد لها عكس في الدفتر اليدوي وقائمة الـ 55 كلمة.`
+        }
+      ];
+
+      let html = ``;
+      groups.forEach((grp) => {
+        const items = filtered.filter((q) => q.type === grp.key);
+        if (items.length === 0) return;
+
+        html += `
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">${grp.title}</h2>
+              <p class="section-desc">${grp.desc}</p>
+            </div>
+            <span class="chip" data-status="info">${items.length} سؤالاً</span>
+          </div>
+          <div class="questions-list">
+            ${items.map((q) => renderQuestionCard(q)).join(``)}
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+      refreshIcons();
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    /* =========================================================================
+       HOISTED EVENT HANDLERS (called by inline onclick / oninput)
+       ========================================================================= */
+    function selectAnswer(qId, optionIdx) {
+      appState.answers[qId] = optionIdx;
+      saveState();
+
+      if (appState.viewMode === `focus`) {
+        renderQuiz();
+        return;
+      }
+
+      // Update just the affected card & stats for smooth scroll preservation
+      const q = QUESTION_MAP[qId];
+      const existingCard = document.getElementById(`card-${qId}`);
+      if (q && existingCard) {
+        const wrapper = document.createElement(`div`);
+        wrapper.innerHTML = renderQuestionCard(q);
+        const newCard = wrapper.firstElementChild;
+        if (newCard) {
+          existingCard.replaceWith(newCard);
+          refreshIcons();
+        }
+      }
+      updateStatsUI();
+
+      // If filtering by 'unanswered' or 'wrong', re-render when status changes meaningfully
+      if (appState.statusFilter !== `all`) {
+        renderQuiz();
+      }
+    }
+
+    function setSectionFilter(sec) {
+      appState.sectionFilter = sec;
+      appState.focusIndex = 0;
+      saveState();
+      renderQuiz();
+    }
+
+    function setStatusFilter(st) {
+      appState.statusFilter = st;
+      appState.focusIndex = 0;
+      saveState();
+      renderQuiz();
+    }
+
+    function setViewMode(mode) {
+      appState.viewMode = mode;
+      saveState();
+      renderQuiz();
+    }
+
+    function toggleAlwaysExplain() {
+      appState.alwaysExplain = !appState.alwaysExplain;
+      saveState();
+      renderQuiz();
+    }
+
+    function onSearchChange(val) {
+      appState.searchQuery = val;
+      appState.focusIndex = 0;
+      saveState();
+      renderQuiz();
+    }
+
+    function clearFilters() {
+      appState.sectionFilter = `all`;
+      appState.statusFilter = `all`;
+      appState.searchQuery = ``;
+      const searchEl = document.getElementById(`search-input`);
+      if (searchEl) searchEl.value = ``;
+      saveState();
+      renderQuiz();
+    }
+
+    function stepFocus(delta) {
+      appState.focusIndex += delta;
+      saveState();
+      renderQuiz();
+    }
+
+    function jumpToFocus(idx) {
+      appState.focusIndex = idx;
+      saveState();
+      renderQuiz();
+    }
+
+    function handleReset(btn) {
+      if (!btn) return;
+      const msgEl = document.getElementById(`action-status-msg`);
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.innerHTML = `<i data-lucide="alert-triangle" aria-hidden="true" width="16" height="16"></i> اضغط مجدداً لتأكيد المسح`;
+        if (msgEl) msgEl.textContent = `تحذير: سيؤدي الضغط مرة ثانية إلى مسح جميع إجاباتك المحفوظة.`;
+        refreshIcons();
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true" width="16" height="16"></i> إعادة تعيين`;
+      appState.answers = {};
+      appState.focusIndex = 0;
+      if (msgEl) msgEl.textContent = `تم مسح جميع الإجابات والبدء من جديد.`;
+      saveState();
+      renderQuiz();
+    }
+
+    function exportReport() {
+      const s = computeStats();
+      const lines = [
+        `تقرير المراجعة — الجزء الثاني: اختبار الـ 55 كلمة (إنجليزي 3)`,
+        `النتيجة الإجمالية: ${s.correct} / ${s.total} (المجاب: ${s.answered})`,
+        `إملاء الحرف الناقص: ${s.spelling.correct} / ${s.spelling.total}`,
+        `المرادفات (Synonym): ${s.synonym.correct} / ${s.synonym.total}`,
+        `الأضداد (Opposite): ${s.opposite.correct} / ${s.opposite.total}`,
+        ``,
+        `--- الكلمات التي أخطأت فيها للمراجعة ---`
+      ];
+
+      let wrongCount = 0;
+      ALL_QUESTIONS.forEach((q) => {
+        const ch = appState.answers[q.id];
+        if (typeof ch === `number` && ch !== q.correct) {
+          wrongCount += 1;
+          const label = q.type === `spelling` ? `${q.word} (${q.masked})` : q.target;
+          lines.push(`${wrongCount}. [${q.sourceTag}] ${label} | إجابتك: ${q.options[ch]} | الصحيح: ${q.options[q.correct]} — ${q.why}`);
+        }
+      });
+
+      if (wrongCount === 0) {
+        lines.push(`لا توجد أخطاء مسجلة حتى الآن.`);
+      }
+
+      const content = lines.join(`\n`);
+      const msgEl = document.getElementById(`action-status-msg`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `english3_vocab_part2_report.txt`
+        });
+        if (msgEl) msgEl.textContent = `تم تصدير تقرير المراجعة بنجاح.`;
+      } else if (msgEl) {
+        msgEl.textContent = `تصدير الملفات متاح داخل بيئة Gemini Notebook.`;
+      }
+    }
+
+    /* =========================================================================
+       INITIALIZATION & STATE RESTORATION
+       ========================================================================= */
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.answers && typeof saved.answers === `object`) appState.answers = saved.answers;
+            if (typeof saved.sectionFilter === `string`) appState.sectionFilter = saved.sectionFilter;
+            if (typeof saved.statusFilter === `string`) appState.statusFilter = saved.statusFilter;
+            if (typeof saved.viewMode === `string`) appState.viewMode = saved.viewMode;
+            if (typeof saved.alwaysExplain === `boolean`) appState.alwaysExplain = saved.alwaysExplain;
+            if (typeof saved.searchQuery === `string`) appState.searchQuery = saved.searchQuery;
+            if (typeof saved.focusIndex === `number`) appState.focusIndex = saved.focusIndex;
+          }
+        }
+      } catch (e) {
+        // Fallback to clean default state
+      }
+
+      const searchEl = document.getElementById(`search-input`);
+      if (searchEl && appState.searchQuery) {
+        searchEl.value = appState.searchQuery;
+      }
+
+      renderQuiz();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    if (document.readyState === `loading`) {
+      document.addEventListener(`DOMContentLoaded`, initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
