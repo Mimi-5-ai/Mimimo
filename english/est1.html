@@ -3262,7 +3262,7 @@
         const optGridClass = q.compactOptions ? `options-grid options-grid--compact` : `options-grid`;
 
         html += `
-          <article class="` + cardClass + `" id="card-` + q.id + `">
+          <article class="` + cardClass + `" id="card-` + q.id + `" tabindex="-1">
             <div class="q-header">
               <div class="q-meta">
                 <span class="index-num">Q` + idxStr + `</span>
@@ -3297,6 +3297,25 @@
       container.innerHTML = html;
     }
 
+    function renderQuestionsAtCard(qId) {
+      const card = document.getElementById(`card-` + qId);
+      const cardTop = card ? card.getBoundingClientRect().top : null;
+      const scrollTop = window.scrollY;
+
+      renderQuestions();
+
+      requestAnimationFrame(function () {
+        const updatedCard = document.getElementById(`card-` + qId);
+        if (cardTop !== null && updatedCard) {
+          updatedCard.focus({ preventScroll: true });
+          const offset = updatedCard.getBoundingClientRect().top - cardTop;
+          if (Math.abs(offset) > 1) window.scrollBy(0, offset);
+        } else {
+          window.scrollTo(window.scrollX, scrollTop);
+        }
+      });
+    }
+
     function renderAll() {
       syncActiveButtons();
       populateRuleSelect();
@@ -3312,14 +3331,14 @@
       if (typeof appState.answers[qId] === `number`) return;
       appState.answers[qId] = optIdx;
       updateScorecard();
-      renderQuestions();
+      renderQuestionsAtCard(qId);
       schedulePersist();
     }
 
     function resetSingleQuestion(qId) {
       delete appState.answers[qId];
       updateScorecard();
-      renderQuestions();
+      renderQuestionsAtCard(qId);
       schedulePersist();
     }
 
